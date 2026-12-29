@@ -16,8 +16,8 @@ Rustのインストール後に開いたターミナルで実行してくださ�
 
 - カウンター：Vueの状態変更と画面更新を確認できます。
 - Rustへの挨拶：名前をRustへ送り、返ってきた文字列を表示します。
-- PDF選択：Windows標準の選択画面でPDFを1つ選び、ファイル名を表示します。キャンセルしても直前のファイル名は残ります。
-- カウンター・名前・選択結果は保存しません。PDF本文の読み込み・表示は次の段階で追加します。
+- PDF閲覧：Windows標準の選択画面でPDFを1つ選び、PDF.jsで1ページずつ表示します。「前のページ」「次のページ」で移動できます。キャンセル時は閲覧中のPDFを保ちます。
+- カウンター・名前・選択結果・読書位置は保存しません。原本PDFの変更も行いません。
 
 `npm run dev`はブラウザ向けの画面開発用です。Rustとの通信も試す場合は`npm run tauri dev`を使います。
 
@@ -25,7 +25,9 @@ Rustのインストール後に開いたターミナルで実行してくださ�
 
 | ファイル | 役割 |
 |---|---|
-| `src/App.vue` | Vueの画面、カウンター、Rustへの呼び出し |
+| `src/App.vue` | Vueの画面、カウンター、Rustへの呼び出し、PDF選択と読み込み |
+| `src/components/PdfViewer.vue` | PDF.jsによるPDF解析、Canvas描画、ページ移動、文書の解放 |
+| `scripts/copy-pdfjs-assets.mjs` | PDF.jsの補助データとライセンスをアプリに同梱する準備 |
 | `src/main.ts` | VueをHTMLの`#app`へ取り付ける入口 |
 | `src-tauri/src/lib.rs` | Rustの挨拶処理とTauriの起動設定 |
 | `src-tauri/src/main.rs` | Windowsなどのデスクトップ版の入口 |
@@ -46,3 +48,7 @@ cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 前者はTypeScriptの型チェックとWeb画面のビルド、後者はRustコードの書式確認です。Windowsアプリのコンパイルと起動は`npm run tauri dev`で確認します。
 
 この段階はWindows開発PC上の試作です。Surface・Androidでの確認、リリース版、インストーラーは別途実施します。
+
+PDF.jsのWorkerはViteが出力し、文字マップ・標準フォント・Wasm・ICCプロファイルはインストール時と開発・ビルドの前に`public/pdfjs/`へコピーします。これらは`dist/`にも含まれ、CDNを使いません。生成したデータはGitの対象外です。
+
+PDFは全体をメモリに読み込む方式です。大きな専門書の性能検証、拡大縮小、テキスト選択・検索・注釈、パスワード入力は今後対応します。現在の表示はCanvas上の画像であり、本文のスクリーンリーダー対応も未実装です。

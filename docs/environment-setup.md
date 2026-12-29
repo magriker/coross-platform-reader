@@ -29,6 +29,9 @@ AndroidのSDK・JDK・NDKなどの確認は今後行います。
 | @tauri-apps/cli | 2.13.1 | Apache-2.0 OR MIT |
 | @tauri-apps/plugin-dialog | 2.9.0 | MIT OR Apache-2.0 |
 | tauri-plugin-dialog | 2.9.0 | Apache-2.0 OR MIT |
+| @tauri-apps/plugin-fs | 2.8.0 | MIT OR Apache-2.0 |
+| tauri-plugin-fs | 2.8.0 | Apache-2.0 OR MIT |
+| pdfjs-dist | 6.5.438 | Apache-2.0 |
 | tauri | 2.13.1 | Apache-2.0 OR MIT |
 | tauri-build | 2.8.1 | Apache-2.0 OR MIT |
 | TypeScript | 6.0.3 | Apache-2.0 |
@@ -39,6 +42,8 @@ AndroidのSDK・JDK・NDKなどの確認は今後行います。
 | serde_json | 1.0.157 | MIT OR Apache-2.0 |
 
 配布時には推移的依存関係も含めて必要な著作権表示等を確認します。
+
+PDF.jsの補助データの各ディレクトリに含まれるライセンスファイルも、そのまま`public/pdfjs/`と`dist/pdfjs/`へコピーします。標準フォント等はPDF.js本体とは別のライセンスを持つため、本体のApache-2.0表記だけで一括して扱いません。
 
 ## 参考資料
 

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, shallowRef } from "vue";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { basename } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
+import { readFile } from "@tauri-apps/plugin-fs";
+import PdfViewer from "./components/PdfViewer.vue";
 
 // refの値を変えると、Vueが画面も更新します。
 const count = ref(0);
@@ -15,6 +17,7 @@ const pdfName = ref("");
 const pdfBusy = ref(false);
 const pdfStatus = ref("");
 const pdfError = ref("");
+const pdfData = shallowRef<Uint8Array | null>(null);
 
 async function selectPdf() {
   if (pdfBusy.value || !inDesktopApp) return;
@@ -33,14 +36,17 @@ async function selectPdf() {
       pdfStatus.value = "選択をキャンセルしました。";
       return;
     }
-    // Windowsのパスからファイル名だけを取り出します。本文は読み込みません。
+    // ファイル名を取得し、選択したファイルをバイト列として読み込みます。
     const fileName = await basename(selected);
     if (!fileName.toLowerCase().endsWith(".pdf")) {
       pdfError.value = "拡張子が.pdfのファイルを選択してください。";
       return;
     }
+    pdfStatus.value = "PDFを読み込んでいます…";
+    const bytes = await readFile(selected);
     pdfName.value = fileName;
-    pdfStatus.value = "PDFを選択しました。";
+    pdfData.value = bytes;
+    pdfStatus.value = "";
   } catch (cause) {
     pdfError.value = `PDFの選択に失敗しました：${String(cause)}`;
   } finally {
@@ -97,17 +103,18 @@ async function greet() {
       <p v-if="message" class="result" role="status">{{ message }}</p>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </section>
-    <section aria-labelledby="pdf-title">
+    <section class="pdf-section" aria-labelledby="pdf-title">
       <p class="step">03 / OSのファイル選択</p>
-      <h2 id="pdf-title">PDFを選んでみよう</h2>
-      <p>端末内のPDFを1つ選ぶと、ファイル名を表示します。</p>
-      <button type="button" :disabled="pdfBusy || !inDesktopApp" @click="selectPdf">{{ pdfBusy ? "選択中…" : "PDFを選択" }}</button>
+      <h2 id="pdf-title">PDFを開いて読んでみよう</h2>
+      <p>端末内のPDFを選び、ページを表示します。</p>
+      <button type="button" :disabled="pdfBusy || !inDesktopApp" @click="selectPdf">{{ pdfBusy ? "選択・読込中…" : "PDFを選択" }}</button>
       <p v-if="pdfName" class="result">選択したファイル：<strong>{{ pdfName }}</strong></p>
       <p v-else class="hint">PDFはまだ選択されていません。</p>
       <p v-if="pdfStatus" role="status">{{ pdfStatus }}</p>
       <p v-if="pdfError" class="error" role="alert">{{ pdfError }}</p>
       <p v-if="!inDesktopApp" class="hint">ファイル選択はTauriのアプリウィンドウで試せます。</p>
-      <p class="hint">この段階ではPDF本文の読み込み・表示・保存は行いません。</p>
+      <PdfViewer :data="pdfData" :file-name="pdfName" />
+      <p class="hint">原本PDFは変更しません。選択結果と読書位置は、まだ保存されません。</p>
     </section>
     <footer>Vue + TypeScript + Tauri 2 · PDFリーダーへの最初の一歩</footer>
   </main>
