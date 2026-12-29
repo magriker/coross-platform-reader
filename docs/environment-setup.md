@@ -1,0 +1,44 @@
+# 開発環境
+
+## 確認済みのWindows開発PC
+
+| 項目 | バージョン・内容 |
+|---|---|
+| OS / CPU | Windows 11 Home / AMD Ryzen 5 5600G / x64 |
+| Node.js / npm | 24.22.1 / 11.19.1 |
+| Rust / Cargo | 1.101.0 / 1.101.0 |
+| Rustホスト | x86_64-pc-windows-msvc（stable） |
+| Visual Studio | Community 2022 / 17.14.12 |
+| MSVC | 14.44.35207（x64コンパイラー・リンカーあり） |
+| Windows SDK | 10.0.19041.0、10.0.26100.0 |
+| WebView2 Runtime | 159.0.4402.78 |
+| Git | 2.39.2.windows.1 |
+
+Rustは公式の`rustup-init.exe`を用い、stable・defaultプロファイルで導入しました。小さなRustプログラムのコンパイルと実行も確認済みです。
+
+AndroidのSDK・JDK・NDKなどの確認は今後行います。
+
+## 試作品の主要依存関係
+
+インストール済みパッケージとRustの取得済みマニフェストから確認しました。完全な依存関係はロックファイルに記録しています。
+
+| 名前 | バージョン | ライセンス |
+|---|---|---|
+| Vue | 3.5.48 | MIT |
+| @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |
+| @tauri-apps/cli | 2.13.1 | Apache-2.0 OR MIT |
+| tauri | 2.13.1 | Apache-2.0 OR MIT |
+| tauri-build | 2.8.1 | Apache-2.0 OR MIT |
+| TypeScript | 6.0.3 | Apache-2.0 |
+| Vite | 8.4.6 | MIT |
+| @vitejs/plugin-vue | 6.1.2 | MIT |
+| vue-tsc | 3.4.5 | MIT |
+| serde | 1.0.230 | MIT OR Apache-2.0 |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 |
+
+配布時には推移的依存関係も含めて必要な著作権表示等を確認します。
+
+## 参考資料
+
+- [Tauriの前提条件](https://v2.tauri.app/start/prerequisites/)
+- [Rustの公式インストール案内](https://rust-lang.org/tools/install/)
