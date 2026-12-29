@@ -27,6 +27,8 @@ AndroidのSDK・JDK・NDKなどの確認は今後行います。
 | Vue | 3.5.48 | MIT |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |
 | @tauri-apps/cli | 2.13.1 | Apache-2.0 OR MIT |
+| @tauri-apps/plugin-dialog | 2.9.0 | MIT OR Apache-2.0 |
+| tauri-plugin-dialog | 2.9.0 | Apache-2.0 OR MIT |
 | tauri | 2.13.1 | Apache-2.0 OR MIT |
 | tauri-build | 2.8.1 | Apache-2.0 OR MIT |
 | TypeScript | 6.0.3 | Apache-2.0 |

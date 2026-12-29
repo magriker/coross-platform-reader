@@ -37,10 +37,39 @@
 - 実際のアプリ画面でカウンターが0から1に増え、リセットで0に戻ることを確認。
 - 名前に「たろう」を指定し、Rustから「こんにちは、たろうさん！ Rustからの挨拶です。」が返って画面に表示されることを確認。
 
-Surface、Android、インストーラー、ファイル選択、PDF表示は未検証または未実装です。Phase 1全体は未完了です。
+Surface、Android、インストーラー、PDF表示は未検証または未実装です。Phase 1全体は未完了です。
+
+## PDFの選択とファイル名表示
+
+追加したファイル選択機能は、以下の順番で動きます。
+
+1. `App.vue`の「PDFを選択」ボタンが`selectPdf()`を呼ぶ。
+2. `@tauri-apps/plugin-dialog`の`open()`で、OS標準のファイル選択画面を開く。
+3. `multiple: false`で1ファイル、`directory: false`でファイル選択、`filters`で拡張子`pdf`を指定する。
+4. キャンセル時の戻り値`null`なら、メッセージを表示して終了する。直前の選択結果は変更しない。
+5. 選択されたパスを`@tauri-apps/api/path`の`basename()`に渡し、ファイル名を得る。
+6. 拡張子を確認し、`pdfName`を更新するとVueが画面に表示する。
+
+`lib.rs`の`.plugin(tauri_plugin_dialog::init())`でプラグインを登録しています。プラグイン自身がコマンドを提供するので、自作コマンドの`generate_handler![greet]`への追加は不要です。
+
+`capabilities/default.json`に`dialog:allow-open`を追加し、メインウィンドウから選択画面を開けるようにしています。保存ダイアログなどの追加権限は付けていません。
+
+選択中はボタンを無効にし、失敗時はエラーを表示します。`finally`で選択中の状態を解除します。ブラウザでのプレビューでは選択ボタンを無効にします。
+
+### 確認結果
+
+- TypeScriptの型チェック、Viteのビルド、Rustの書式確認、Windowsアプリのコンパイル・起動に成功。
+- OS標準の選択画面がPDFフィルター付きで開くことを確認。
+- 自作のテスト用PDF `選択テスト 日本語.PDF`を一時フォルダーから選択し、ファイル名の表示を確認。書籍PDFは使用・コミットしていません。
+- 再選択時にキャンセルすると、キャンセルのメッセージを表示し、直前のファイル名と選択ボタンの利用可能な状態が保たれることを確認。
+
+拡張子の確認はPDF本文が有効であることの検証ではありません。本文の読み込み・表示・永続保存はまだ行いません。
+
+今回確認したのはWindows開発PCです。Androidでは`open()`が通常のファイルパスではなく`content://` URIを返すため、文書の表示名取得とMIMEタイプによるフィルター対応をAndroid実装時に検討・検証します。現在のパスからのファイル名取得をAndroid対応済みとは扱いません。
 
 ## 公式資料
 
 - [プロジェクト作成](https://v2.tauri.app/start/create-project/)
 - [画面からRustを呼ぶ](https://v2.tauri.app/develop/calling-rust/)
 - [開発時の起動](https://v2.tauri.app/develop/)
+- [ファイル選択用Dialogプラグイン](https://v2.tauri.app/plugin/dialog/)
