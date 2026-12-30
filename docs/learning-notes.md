@@ -156,6 +156,14 @@ Surfaceのタッチ・ピンチ操作、Android、ウィンドウ幅変更の実
 
 確認はWindows開発PCで行いました。SurfaceとAndroidでの入力操作は今後確認します。
 
+## Windows用インストーラーの作成
+
+`npm run build:windows`を追加し、Windows x64のreleaseビルドからNSIS形式のセットアップEXEを作成しました。Windows固有設定は`src-tauri/tauri.windows.conf.json`に分け、日本語表示・現在のユーザー用に設定しています。
+
+作成したのはReader Lab 0.1.0の未署名の試作版です。生成、設定の反映、release版アプリ本体の起動は確認済みです。セットアップEXEからのインストール・アンインストール、Surface上の起動はまだ確認していません。SurfaceのCPUの種類も未確認です。
+
+手順と成果物の情報は[Windows用インストーラー](windows-installer.md)を参照してください。Surfaceでの起動を含むPhase 1の完了条件は、引き続き未達です。
+
 ## 公式資料
 
 - [プロジェクト作成](https://v2.tauri.app/start/create-project/)

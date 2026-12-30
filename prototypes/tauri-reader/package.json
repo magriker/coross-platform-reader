@@ -9,6 +9,7 @@
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
+    "build:windows": "tauri build --bundles nsis",
     "preview": "vite preview",
     "tauri": "tauri"
   },
