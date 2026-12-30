@@ -19,6 +19,8 @@ const canvas = ref<HTMLCanvasElement | null>(null);
 const pageArea = ref<HTMLDivElement | null>(null);
 const pageNumber = ref(0);
 const pageCount = ref(0);
+const pageInput = ref("");
+const pageInputError = ref("");
 // 用紙の実寸ではなく、表示枠の幅に合わせたサイズを100%とします。
 const zoomPercent = ref(100);
 const minZoom = 50;
@@ -68,6 +70,8 @@ async function renderPage(number: number, expectedGeneration = generation, targe
     canvas.value.style.height = `${viewport.height}px`;
     context.drawImage(stagingCanvas, 0, 0);
     pageNumber.value = number;
+    pageInput.value = String(number);
+    pageInputError.value = "";
     zoomPercent.value = targetZoom;
     page.cleanup();
     return true;
@@ -89,6 +93,25 @@ async function changePage(delta: number) {
   await renderPage(next);
 }
 
+async function jumpToPage() {
+  if (loading.value || rendering.value || !pdf) return;
+  const value = pageInput.value.trim();
+  const target = Number(value);
+  // parseIntだと「1.5」も1として扱うため、整数の表記と範囲を確認します。
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(target) || target < 1 || target > pageCount.value) {
+    pageInputError.value = `1〜${pageCount.value}の整数を入力してください。`;
+    return;
+  }
+  pageInputError.value = "";
+  const currentGeneration = generation;
+  // renderPageは指定を省略すると、現在の表示倍率を使います。
+  const rendered = await renderPage(target, currentGeneration);
+  if (rendered && currentGeneration === generation && pageArea.value) {
+    pageArea.value.scrollTop = 0;
+    pageArea.value.scrollLeft = 0;
+  }
+}
+
 async function setZoom(target: number) {
   if (loading.value || rendering.value || pageNumber.value < 1) return;
   const nextZoom = Math.min(maxZoom, Math.max(minZoom, target));
@@ -108,6 +131,8 @@ watch(() => props.data, async (data) => {
   pdf = null;
   pageNumber.value = 0;
   pageCount.value = 0;
+  pageInput.value = "";
+  pageInputError.value = "";
   zoomPercent.value = 100;
   viewerError.value = "";
   rendering.value = false;
@@ -158,6 +183,15 @@ onBeforeUnmount(() => {
       <span role="status">{{ pageNumber || "—" }} / {{ pageCount }} ページ</span>
       <button type="button" class="secondary" :disabled="loading || rendering || pageNumber >= pageCount" @click="changePage(1)">次のページ</button>
     </nav>
+    <form v-if="pageCount" class="page-jump" aria-label="ページ番号を指定して移動" novalidate @submit.prevent="jumpToPage">
+      <label for="page-number-input">ページ番号</label>
+      <div class="page-jump-actions">
+        <input id="page-number-input" v-model="pageInput" type="text" inputmode="numeric" autocomplete="off" :disabled="loading || rendering" :aria-invalid="!!pageInputError" :aria-describedby="pageInputError ? 'page-jump-help page-jump-error' : 'page-jump-help'" @input="pageInputError = ''" />
+        <button type="submit" class="secondary" :disabled="loading || rendering">移動</button>
+      </div>
+      <p id="page-jump-help" class="hint">1〜{{ pageCount }}を入力してEnterキーでも移動できます。PDFの先頭を1と数えます。</p>
+      <p v-if="pageInputError" id="page-jump-error" class="error" role="alert">{{ pageInputError }}</p>
+    </form>
     <div v-if="pageCount" class="zoom-controls" role="group" aria-label="PDFの表示倍率">
       <button type="button" class="secondary" aria-label="PDFを縮小" :disabled="loading || rendering || pageNumber < 1 || zoomPercent <= minZoom" @click="setZoom(zoomPercent - zoomStep)">− 縮小</button>
       <output aria-label="表示倍率" aria-live="polite">{{ zoomPercent }}%</output>
@@ -180,6 +214,10 @@ onBeforeUnmount(() => {
 .pdf-viewer { margin-top: 20px; }
 .page-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .page-controls span, .zoom-controls output { font-variant-numeric: tabular-nums; }
+.page-jump { margin-bottom: 20px; }
+.page-jump-actions { display: flex; align-items: center; gap: 12px; }
+.page-jump-actions input { flex: 0 1 100px; width: 100px; font-variant-numeric: tabular-nums; }
+.page-jump-actions input[aria-invalid="true"] { border-color: #a02b25; }
 .zoom-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .zoom-controls output { min-width: 4ch; text-align: center; }
 .zoom-hint { margin: 12px 0 16px; }
