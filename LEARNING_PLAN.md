@@ -35,7 +35,7 @@ Windows（Surface）とAndroidで動作する、自分専用のPDFリーダー�
 ### Phase 1 — Tauri 2入門（3〜5日）
 - [ ] Rust、Cargo、WebView、IPC、Tauriコマンドと権限モデルを理解する
 - [x] Node.js、Rust、Visual Studio Build Tools、WebView2の環境確認
-- [ ] Android Studio、SDK、JDK、NDK、ADBを公式手順に沿って設定
+- [x] Android Studio、SDK、JDK、NDK、ADBを公式手順に沿って設定
 - [x] Vue 3 + TypeScript + Tauri 2のHello Worldを作成
 - [x] ボタン・カウンター・ローカルファイル選択を実装
 - [ ] Windows用ビルドを作成しSurfaceで起動
