@@ -19,6 +19,11 @@ const canvas = ref<HTMLCanvasElement | null>(null);
 const pageArea = ref<HTMLDivElement | null>(null);
 const pageNumber = ref(0);
 const pageCount = ref(0);
+// 用紙の実寸ではなく、表示枠の幅に合わせたサイズを100%とします。
+const zoomPercent = ref(100);
+const minZoom = 50;
+const maxZoom = 300;
+const zoomStep = 25;
 const loading = ref(false);
 const rendering = ref(false);
 const viewerError = ref("");
@@ -29,7 +34,7 @@ let pdf: PDFDocumentProxy | null = null;
 let renderTask: RenderTask | null = null;
 let generation = 0;
 
-async function renderPage(number: number, expectedGeneration = generation) {
+async function renderPage(number: number, expectedGeneration = generation, targetZoom = zoomPercent.value) {
   if (!pdf || !canvas.value || !pageArea.value) return;
   rendering.value = true;
   viewerError.value = "";
@@ -38,7 +43,8 @@ async function renderPage(number: number, expectedGeneration = generation) {
     if (expectedGeneration !== generation) return;
     const baseViewport = page.getViewport({ scale: 1 });
     const availableWidth = Math.max(200, pageArea.value.clientWidth - 32);
-    const viewport = page.getViewport({ scale: availableWidth / baseViewport.width });
+    const fitScale = availableWidth / baseViewport.width;
+    const viewport = page.getViewport({ scale: fitScale * targetZoom / 100 });
     // 高DPIに対応しつつ、極端に大きなCanvasの作成を抑えます。
     const outputScale = Math.min(window.devicePixelRatio || 1, 2,
       Math.sqrt(8_000_000 / (viewport.width * viewport.height)));
@@ -57,9 +63,14 @@ async function renderPage(number: number, expectedGeneration = generation) {
     if (!context) throw new Error("ページの描画領域を準備できませんでした。");
     canvas.value.width = stagingCanvas.width;
     canvas.value.height = stagingCanvas.height;
+    // CSSの表示サイズとCanvasの画素数を分け、高DPIと拡大表示を両立します。
+    canvas.value.style.width = `${viewport.width}px`;
+    canvas.value.style.height = `${viewport.height}px`;
     context.drawImage(stagingCanvas, 0, 0);
     pageNumber.value = number;
+    zoomPercent.value = targetZoom;
     page.cleanup();
+    return true;
   } catch (cause) {
     if (expectedGeneration === generation && !(cause instanceof RenderingCancelledException)) {
       viewerError.value = `ページを表示できませんでした：${String(cause)}`;
@@ -78,6 +89,16 @@ async function changePage(delta: number) {
   await renderPage(next);
 }
 
+async function setZoom(target: number) {
+  if (loading.value || rendering.value || pageNumber.value < 1) return;
+  const nextZoom = Math.min(maxZoom, Math.max(minZoom, target));
+  // 100%へのリセットも描き直すため、ウィンドウ幅の変更後にも使えます。
+  const rendered = await renderPage(pageNumber.value, generation, nextZoom);
+  if (rendered && nextZoom === 100 && pageArea.value) {
+    pageArea.value.scrollLeft = 0;
+  }
+}
+
 watch(() => props.data, async (data) => {
   const currentGeneration = ++generation;
   renderTask?.cancel();
@@ -87,6 +108,7 @@ watch(() => props.data, async (data) => {
   pdf = null;
   pageNumber.value = 0;
   pageCount.value = 0;
+  zoomPercent.value = 100;
   viewerError.value = "";
   rendering.value = false;
   loading.value = !!data;
@@ -136,6 +158,13 @@ onBeforeUnmount(() => {
       <span role="status">{{ pageNumber || "—" }} / {{ pageCount }} ページ</span>
       <button type="button" class="secondary" :disabled="loading || rendering || pageNumber >= pageCount" @click="changePage(1)">次のページ</button>
     </nav>
+    <div v-if="pageCount" class="zoom-controls" role="group" aria-label="PDFの表示倍率">
+      <button type="button" class="secondary" aria-label="PDFを縮小" :disabled="loading || rendering || pageNumber < 1 || zoomPercent <= minZoom" @click="setZoom(zoomPercent - zoomStep)">− 縮小</button>
+      <output aria-label="表示倍率" aria-live="polite">{{ zoomPercent }}%</output>
+      <button type="button" class="secondary" aria-label="PDFを拡大" :disabled="loading || rendering || pageNumber < 1 || zoomPercent >= maxZoom" @click="setZoom(zoomPercent + zoomStep)">＋ 拡大</button>
+      <button type="button" class="secondary" :disabled="loading || rendering || pageNumber < 1" @click="setZoom(100)">幅に合わせる（リセット）</button>
+    </div>
+    <p v-if="pageCount" class="hint zoom-hint">幅に合わせた表示が100%です。50〜300%で変更できます。</p>
     <p v-if="loading || rendering" role="status">{{ loading ? "PDFを解析しています…" : "ページを描画しています…" }}</p>
     <p v-if="viewerError" class="error" role="alert">{{ viewerError }}</p>
     <div ref="pageArea" class="pdf-page-area">
@@ -150,7 +179,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .pdf-viewer { margin-top: 20px; }
 .page-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-.page-controls span { font-variant-numeric: tabular-nums; }
-.pdf-page-area { padding: 16px; background: #e5e9e3; border-radius: 8px; min-height: 48px; overflow: auto; }
-canvas { display: block; width: 100%; height: auto; background: white; box-shadow: 0 2px 8px #0002; }
+.page-controls span, .zoom-controls output { font-variant-numeric: tabular-nums; }
+.zoom-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.zoom-controls output { min-width: 4ch; text-align: center; }
+.zoom-hint { margin: 12px 0 16px; }
+.pdf-page-area { padding: 16px; background: #e5e9e3; border-radius: 8px; min-height: 48px; max-height: 70vh; overflow: auto; scrollbar-gutter: stable; }
+canvas { display: block; margin-inline: auto; background: white; box-shadow: 0 2px 8px #0002; }
 </style>
