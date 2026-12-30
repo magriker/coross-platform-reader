@@ -16,7 +16,7 @@
 
 Rustは公式の`rustup-init.exe`を用い、stable・defaultプロファイルで導入しました。小さなRustプログラムのコンパイルと実行も確認済みです。
 
-AndroidのSDK・JDK・NDKなどの確認は今後行います。
+Androidの既存SDK・JDK・NDKの確認とAndroid Studio本体の導入を行いました。結果と残る作業は[Android開発環境の準備](android-environment-setup.md)を参照してください。Android向けの環境変数設定とビルド・実機確認はまだです。
 
 ## 試作品の主要依存関係
 
