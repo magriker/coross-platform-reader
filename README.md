@@ -49,7 +49,7 @@ cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 
 前者はTypeScriptの型チェックとWeb画面のビルド、後者はRustコードの書式確認です。Windowsアプリのコンパイルと起動は`npm run tauri dev`で確認します。
 
-この段階はWindows開発PC上の試作です。Windows x64のreleaseビルドとインストーラー作成は確認済みです。インストール操作、Surface・Androidでの実機確認は今後実施します。
+この段階はWindows開発PC上の試作です。Windows x64のreleaseビルド、インストーラー作成、このPCへのインストールと基本動作は確認済みです。Surface・Androidでの実機確認とアンインストールの実行確認は今後実施します。
 
 ## Windows用インストーラー
 
