@@ -46,8 +46,8 @@ Windows（Surface）とAndroidで動作する、自分専用のPDFリーダー�
 
 ### Phase 2 — Flutter入門（3〜5日）
 - [ ] Dart、Widget、状態管理、描画エンジンの基礎を理解
-- [ ] Flutter SDKとWindows・Android向けツールチェーンを設定
-- [ ] flutter doctorで環境を確認
+- [x] Flutter SDKとWindows・Android向けツールチェーンを設定
+- [x] flutter doctorで環境を確認
 - [ ] Phase 1と同じHello World、カウンター、ファイル選択を実装
 - [ ] Windows用ビルドをSurfaceで起動
 - [ ] Android用デバッグAPKを実機で起動

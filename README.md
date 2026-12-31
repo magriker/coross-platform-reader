@@ -2,6 +2,18 @@
 
 Windows（Surface）とAndroidで使うPDFリーダーを作りながら、Tauri 2とFlutterを学ぶプロジェクトです。計画は[LEARNING_PLAN.md](LEARNING_PLAN.md)を参照してください。
 
+## 最初のFlutterアプリ
+
+場所：`prototypes/flutter-reader/`。WindowsとAndroid向けのFlutter標準カウンターアプリです。環境構築と確認結果は[Flutterの開発環境](docs/flutter-environment-setup.md)、ファイルの役割とビルド方法は[Flutter版のREADME](prototypes/flutter-reader/README.md)を参照してください。
+
+```powershell
+cd prototypes/flutter-reader
+flutter pub get
+flutter run -d windows
+```
+
+SDKの導入後に開いたターミナルで実行してください。PDF・ファイル選択・ペン入力は今後実装します。
+
 ## 最初のTauriアプリ
 
 場所：`prototypes/tauri-reader/`

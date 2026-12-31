@@ -1,5 +1,7 @@
 # 開発環境
 
+Flutter版のSDK導入、環境診断、Windows・Android向けビルドの確認結果は[Flutterの開発環境](flutter-environment-setup.md)を参照してください。
+
 ## 確認済みのWindows開発PC
 
 | 項目 | バージョン・内容 |
