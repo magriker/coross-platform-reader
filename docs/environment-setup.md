@@ -16,7 +16,7 @@
 
 Rustは公式の`rustup-init.exe`を用い、stable・defaultプロファイルで導入しました。小さなRustプログラムのコンパイルと実行も確認済みです。
 
-Android Studio、ユーザー用SDK、Command-line Tools 24.0、NDK r30の導入、Android用環境変数、Rustの4つのAndroidターゲットの設定まで完了しました。小さなRust共有ライブラリのクロスコンパイルとNDKでのリンクも確認済みです。詳細は[Android開発環境の準備](android-environment-setup.md)を参照してください。PDFリーダーのAndroidプロジェクト初期化、APKビルド・実機確認はまだです。
+Android Studio、ユーザー用SDK、Command-line Tools 24.0、NDK r30の導入、Android用環境変数、Rustの4つのAndroidターゲットの設定まで完了しました。小さなRust共有ライブラリのクロスコンパイルとNDKでのリンクも確認済みです。詳細は[Android開発環境の準備](android-environment-setup.md)を参照してください。PDFリーダーのAndroidプロジェクト初期化、ARM64デバッグAPKのビルドと署名検証も完了しました。[APKの作成手順と結果](android-apk.md)を参照してください。実機確認はこれからです。
 
 ## 試作品の主要依存関係
 

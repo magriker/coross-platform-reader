@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "build:windows": "tauri build --bundles nsis",
+    "build:android": "tauri android build --debug --apk --target aarch64",
     "preview": "vite preview",
     "tauri": "tauri"
   },

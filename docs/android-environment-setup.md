@@ -65,9 +65,7 @@ ZIP版は本体を展開して利用する形式です。通常のEXEインス�
 
 ## 次の作業
 
-Android Studio本体、Command-line Tools・NDKの追加、環境変数、Rustターゲットの設定は完了しました。次はTauriのAndroidプロジェクトを初期化してAPKをビルドし、実機の接続と起動を確認します。
-
-Studio本体やクロスコンパイラーが動くことと、TauriのAndroidアプリをビルドできることは別の確認です。PDFリーダーのAndroidプロジェクト初期化、APKのビルド、Android実機の接続・起動は未確認です。
+Android Studio本体、Command-line Tools・NDKの追加、環境変数、Rustターゲットの設定に続き、TauriのAndroidプロジェクト初期化とARM64デバッグAPKのビルド・署名検証まで完了しました。[APKの作成手順と結果](android-apk.md)を参照してください。Android実機の接続・起動・PDF表示は未確認です。
 
 ## Tauri向けツールと環境変数の設定
 

@@ -49,13 +49,19 @@ cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 
 前者はTypeScriptの型チェックとWeb画面のビルド、後者はRustコードの書式確認です。Windowsアプリのコンパイルと起動は`npm run tauri dev`で確認します。
 
-この段階はWindows開発PC上の試作です。Windows x64のreleaseビルド、インストーラー作成、このPCへのインストールと基本動作は確認済みです。Surface・Androidでの実機確認とアンインストールの実行確認は今後実施します。
+Windows x64のreleaseビルド、インストーラー作成、このPCへのインストールと基本動作は確認済みです。Surfaceでも動作したとのユーザー報告があります。AndroidのARM64デバッグAPKはビルド・署名検証済みで、実機確認はこれからです。アンインストールの実行確認も今後実施します。
 
 ## Windows用インストーラー
 
 `prototypes/tauri-reader/`で`npm run build:windows`を実行すると、releaseビルドのセットアップEXEを作成します。日本語表示・現在のユーザー用の設定です。
 
 出力先は`src-tauri/target/release/bundle/nsis/`です。詳しい作成手順とSurfaceでの使い方は[Windows用インストーラーの手順](docs/windows-installer.md)を参照してください。
+
+## Android用APK
+
+Android用プロジェクトは`src-tauri/gen/android/`に初期化済みです。設定済みの開発環境で、`prototypes/tauri-reader/`から`npm run build:android`を実行するとARM64のデバッグAPKを作成します。
+
+出力先は`src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`です。手順、フォルダーの役割、確認結果は[Android用APKの作成](docs/android-apk.md)を参照してください。端末での起動やPDF表示は未確認です。
 
 PDF.jsのWorkerはViteが出力し、文字マップ・標準フォント・Wasm・ICCプロファイルはインストール時と開発・ビルドの前に`public/pdfjs/`へコピーします。これらは`dist/`にも含まれ、CDNを使いません。生成したデータはGitの対象外です。
 
